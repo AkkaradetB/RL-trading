@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S&amp;P 500 dashboard</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0e1214);--ink:light-dark(#14181a,#eef1f0);--soft:light-dark(#5c6467,#9ba5a6);--line:light-dark(#e2e5e4,#2a3133);--tint:light-dark(#f3f6f4,#171d1f);
+--band:light-dark(#17365c,#12263f);--on:#fff;--on-soft:#c6d6ea;
+--pick:light-dark(#0b7f57,#1fae7a);--other:light-dark(#c6cccb,#454e50);--long:light-dark(#257de0,#338ced);--short:light-dark(#f47230,#e76624);--cash:light-dark(#dde1e0,#30383a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Figtree,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.band{padding:clamp(28px,4vw,52px) max(4vw,16px)}.band>*{max-width:1240px;margin-inline:auto}
+.top{background:var(--band);color:var(--on)}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.08;font-weight:700;margin:0 auto 10px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,31px);line-height:1.15;font-weight:700;margin:0 auto 6px;letter-spacing:-.005em}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px}.band>p{margin-inline:auto}#mhow span{display:block;max-width:80ch}.lead{color:var(--on-soft);font-size:17px}.note{color:var(--soft);font-size:14.5px;max-width:78ch}.band>.note{max-width:1240px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button,select{font:inherit;font-size:15px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+select{font-size:16px;padding-right:8px}label{display:inline-flex;gap:8px;align-items:center;font-size:15px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.top button,.top select{background:transparent;color:var(--on);border-color:#ffffff59}.top select option{color:#14181a;background:#fff}.top button[aria-pressed=true]{background:#fff;color:#17365c;border-color:#fff}
+:focus-visible{outline:3px solid var(--long);outline-offset:2px}.top :focus-visible{outline-color:#fff}
+.set{display:flex;flex-wrap:wrap;gap:6px}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(24px,3vw,44px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:500;color:var(--soft);font-size:13.5px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+.txt td,.txt th{text-align:left;vertical-align:top}
+#rank th button{text-align:right;border:0;background:none;min-height:36px;padding:0;color:inherit;font-size:13.5px}#rank th button[aria-pressed=true]{color:var(--ink);background:none;text-decoration:underline;text-underline-offset:4px}
+#home td,#home th:not(:first-child){width:auto}#home{margin-top:2px}#home td:first-child{line-height:1.3}
+#rank tbody tr{cursor:pointer}#rank tbody tr:hover{background:var(--tint)}#rank td:first-child button{border:0;background:none;padding:0;min-height:0;text-align:left;font-size:15px;line-height:1.3;display:flex;align-items:baseline}
+#rank td:first-child button[aria-pressed=true]{color:inherit}
+.dot{display:inline-block;flex:none;width:14px;height:4px;transform:translateY(-4px);border-radius:2px;margin-right:9px;vertical-align:middle;background:var(--other)}.is-a .dot{background:var(--pick);height:6px}.is-b .dot{background:var(--ink)}
+.is-a td,.is-a button{font-weight:700}.off{color:var(--soft)}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--soft);font-size:13px;font-family:inherit}
+.plot{position:relative}.tip{position:absolute;top:0;display:none;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #0003;padding:9px 12px;font-size:13.5px;line-height:1.45;z-index:3;white-space:nowrap}
+.tip div{display:flex;justify-content:space-between;gap:18px}.tip .a{font-weight:700;color:var(--pick)}.tip .b{font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:18px 24px;margin:18px auto 24px}.facts b{display:block;font-size:26px;line-height:1.15;font-weight:700}.facts span{font-size:14px;line-height:1.35;color:var(--soft);display:block}.facts .long{font-size:20px;line-height:30px;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:10px auto}.key svg,.key i{display:inline-block;width:14px;height:12px;margin-right:6px;vertical-align:-1px}.key i{border-radius:3px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--pick);margin:4px auto 0;display:block}input[type=range][hidden]{display:none}
+.tinted{background:var(--tint)}.scroll{overflow-x:auto}
+#heat{min-width:1080px;font-size:13px;border-spacing:2px;border-collapse:separate}#heat td,#heat th{padding:7px 0;text-align:center;border:0;font-size:13px}#heat td:first-child,#heat th:first-child{text-align:left;padding-right:10px;white-space:nowrap}#heat td.v{border-radius:4px}#heat .cut{border-left:3px solid var(--ink)}
+.pos{display:inline-flex;align-items:center;gap:8px}.pos i{width:10px;height:10px;border-radius:50%}
+a{color:inherit}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack td:first-child{display:grid;grid-template-columns:8em minmax(0,1fr);border:0;padding:3px 0;text-align:left}.stack td::before{content:attr(data-l);color:var(--soft)}.stack td:first-child{display:block;font-weight:700}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+<h1 id="head">S&amp;P 500 dashboard</h1>
+<p class="lead" id="lead"></p>
+<div class="row">
+<div class="set" id="presets" role="group" aria-label="Period"></div>
+<label>From <select id="from"></select></label>
+<label>to <select id="to"></select></label>
+</div>
+</header>
+
+<section class="band">
+<div class="main">
+<div>
+<div class="row" style="margin-bottom:12px"><h3 id="charttitle" style="margin:0">Account value</h3><div class="row" style="margin-left:auto;flex-wrap:nowrap"><label>Compare with <select id="cmp"></select></label><button id="log" aria-pressed="false" title="Equal steps for equal percentages" style="flex:none">Log scale</button></div></div>
+<div class="plot" id="chart"></div>
+</div>
+<div>
+<h3>On the S&amp;P 500, best first</h3>
+<p class="note" style="margin-bottom:4px">Choose a model to see it in the chart and its trades below.</p>
+<table id="rank"></table>
+<h3 style="margin-top:26px">The same models on the Nasdaq-100, where they learned</h3>
+<table id="home"></table>
+</div>
+</div>
+<p class="note" id="trust" style="margin-top:18px"></p>
+</section>
+
+<section class="band tinted">
+<h2 id="testhead"></h2>
+<p class="note" id="testnote"></p>
+<table id="tests" class="stack txt"></table>
+</section>
+
+<section class="band">
+<h2 id="nowhead">Latest signals</h2>
+<p class="note" id="nownote"></p>
+<table class="stack txt" id="now"></table>
+</section>
+
+<section class="band tinted" id="model">
+<div class="row" style="margin-bottom:6px"><h2 style="margin:0" id="mname"></h2><label style="margin-left:auto">Model <select id="pick"></select></label></div>
+<p id="mhow"><span></span></p>
+<div class="facts" id="facts"></div>
+<div class="row"><h3 style="margin:0">Trades on the real SPY price</h3><div class="set" id="zoom" role="group" aria-label="Zoom" style="margin-left:auto"></div></div>
+<div class="key" id="key"></div>
+<div class="plot" id="trades"></div>
+<input type="range" id="pan" aria-label="Move through the period" title="Drag to move through the period">
+<p class="note" id="tnote" style="margin:8px auto 14px"></p>
+<table id="list" class="stack"></table>
+<p style="margin:12px auto 0"><button id="more"></button></p>
+</section>
+
+<section class="band">
+<div class="row"><h2 style="margin:0">Every year, every model</h2><div class="set" id="heatset" role="group" aria-label="Figure" style="margin-left:auto"></div></div>
+<p class="note" id="heatnote" style="margin-top:6px"></p>
+<div class="scroll"><table id="heat"></table></div>
+</section>
+
+<section class="band tinted">
+<h2>What the models know, and what is new</h2>
+<table class="stack txt" id="know" style="margin-bottom:34px"></table>
+<h2>How each model works, and its weak point</h2>
+<table class="stack txt" id="about"></table>
+<p class="note" style="margin-top:18px">Real market prices only. Daily S&amp;P 500 and SPY prices and hourly prices since 29 January 2024: Yahoo Finance. Hourly prices before: real US500 (S&amp;P 500 CFD) quotes from Dukascopy, published by CarlosSilva1 on Hugging Face (CC BY 4.0), checked against SPY's official closes. Every account starts with $10,000 at the last close before the first year and trades SPY in whole shares, with dividends and a cost of 3 cents per share. No borrowing. Trading the SPX500 as a CFD also costs a daily financing fee, which is not counted here. These are backtests, not advice. The Nasdaq-100 models are on <a href="new_dashboard.html">their own dashboard</a>.</p>
+</section>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent), $ = id => document.getElementById(id), START = 10000;
+const raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+const dates = D.dates, years = dates.map(d => +d.slice(0, 4)), price = new Float32Array(raw(D.price)), LAST = D.last_year, FIRST = years[0], N = dates.length;
+const H = {day:new Uint16Array(raw(D.hours.day)), slot:new Uint8Array(raw(D.hours.slot)), price:new Float32Array(raw(D.hours.price)), side:new Int8Array(raw(D.hours.side)), top:new Float32Array(raw(D.hours.top)), bottom:new Float32Array(raw(D.hours.bottom))};
+
+// name in tables, name inside a sentence, how it works, years used to choose its rules, weak point
+const INFO = {
+  fast:['Fast model', 'the fast model', 'Holds the trend model\'s position overnight. During the day it goes long or short by the hour when the price leaves its normal range for that time of day.', 'Nasdaq-100, Apr–Dec 2024', 'About 370 trades a year, so costs decide a lot. The S&P 500 moves less than the Nasdaq-100, so each trade earns less.'],
+  trend:['Original + PA + trend', 'the trend model', 'Always long while the S&P 500 is above its 200-day average. Below it, the agent trained on the Nasdaq-100 decides.', 'Nasdaq-100, 2003–2017', 'In 2022 it fell 32%, more than buy and hold: below the average, the agent\'s choices made the fall worse.'],
+  pa:['Original + PA', 'the original agent + PA', 'The agent trained on the Nasdaq-100 decides every day: long, cash or short. A signal lasts 5 trading days.', 'Nasdaq-100, 2003–2017', 'No drawdown limit, and it has made much less than buy and hold since 2018.'],
+  hold:['Buy and hold', 'buy and hold', 'Buys SPY once and keeps it. This is what every model has to beat.', '–', 'You sit through every crash: 55% down in 2007–2009.']};
+const IDS = Object.keys(INFO), name = m => INFO[m][0], WHOLE = {}; IDS.forEach(m => { if (D.models[m].side) WHOLE[m] = new Int8Array(raw(D.models[m].side)); });
+const PRESETS = [[2022, LAST], [2022, 2024], [2025, LAST], [LAST, LAST], [2018, LAST], [2003, 2017], [2003, LAST]];
+const usd = v => (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US'), pct = (v, d = 1) => (v < 0 ? '−' : '') + Math.abs(100 * v).toFixed(d) + '%', plus = (v, d = 1) => (v > 0 ? '+' : '') + pct(v, d);
+const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), day = i => { const [y, m, d] = dates[i].split('-'); return `${+d} ${MON[m - 1]} ${y}`; };
+const span = (a, b) => a === b ? `${a}` : `${a}–${b}`, SIDE = {'1':'Long', '0':'Cash', '-1':'Short'}, INK = {'1':'var(--long)', '0':'var(--cash)', '-1':'var(--short)'};
+
+const S = {a:'fast', b:'hold', from:2022, to:LAST, log:false, sort:'final', heat:'ret', zoom:251, end:0, all:false};
+{ const [p, a, b] = location.hash.slice(1).split('/'), [f, t] = (p || '').split('-').map(Number); if (f >= FIRST && t >= f && t <= LAST) Object.assign(S, {from:f, to:t}); if (INFO[a]) S.a = a; if (INFO[b]) S.b = b; }
+
+// ---- accounts
+const HOUR0 = Math.min(...Object.keys(D.models.fast.account).map(Number)), MARKET = {spx:D.models, ndx:D.home};
+const cache = {}, startOf = (m, y) => m === 'fast' && y === HOUR0 ? D.models.fast.start : D.starts[y], endOf = y => { let i = N - 1; while (years[i] > y) i--; return i; };
+function account(m, y, on = 'spx'){           // account of a model that starts before year y, or null
+  const M = MARKET[on][m], k = on + m + y; if (!M.account[y]) return null; if (cache[k]) return cache[k];
+  const steps = new Int16Array(raw(M.account[y])), e = new Float64Array(steps.length + 1); let sum = 0; e[0] = START;
+  steps.forEach((s, i) => { sum += s; e[i + 1] = START * Math.exp(sum / 1e5); });
+  return cache[k] = {from:startOf(m, y), value:e};
+}
+function stats(m, y1, y2, on = 'spx'){
+  const A = account(m, y1, on); if (!A) return null; const n = endOf(y2) - A.from, e = A.value, M = MARKET[on][m]; let peak = e[0], dd = 0, worst = 0, sum = 0, sq = 0;
+  for (let i = 1; i <= n; i++){ const r = e[i] / e[i-1] - 1; peak = Math.max(peak, e[i]); dd = Math.min(dd, e[i] / peak - 1); worst = Math.min(worst, r); sum += r; sq += r * r; }
+  const mean = sum / n, sd = Math.sqrt((sq - n * mean * mean) / (n - 1)), add = k => M[k][y1].slice(0, y2 - y1 + 1).reduce((a, b) => a + b, 0);
+  return {final:e[n], ret:e[n] / START - 1, dd, worst, sharpe:mean / sd * Math.sqrt(252), yearly:Math.pow(e[n] / START, 252 / n) - 1, n, orders:add('orders'), costs:add('costs')};
+}
+const sizes = {};
+function held(m, i, y){                      // side (or share of the account, -1 to 1) after the close of day i
+  if (WHOLE[m]) return WHOLE[m][i] / 100;
+  const k = m + y; sizes[k] ??= new Int8Array(raw(D.models[m].size[y])); return sizes[k][i - D.starts[y]] / 100;
+}
+
+// ---- drawing
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, to, text){ const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (text != null) n.textContent = text; to?.appendChild(n); return n; }
+function ticks(lo, hi, n = 5){ const s = (hi - lo) / n || 1, p = 10 ** Math.floor(Math.log10(s)), k = [1, 2, 2.5, 5, 10].find(k => k * p >= s) * p, out = []; for (let v = Math.ceil(lo / k) * k; v <= hi + 1e-9; v += k) out.push(+v.toPrecision(10)); return out; }
+function timeAxis(svg, i0, i1, x, y, w){
+  const months = (years[i1] - years[i0]) * 12 + +dates[i1].slice(5, 7) - +dates[i0].slice(5, 7) + 1, step = [1, 2, 3, 6, 12, 24, 36, 60].find(s => months / s <= w / 72) || 60; let last = -99;
+  for (let i = Math.max(i0, 1); i <= i1; i++){ const [yy, mm] = dates[i].split('-'); if (dates[i-1].slice(0, 7) === dates[i].slice(0, 7)) continue;
+    const k = yy * 12 + (mm - 1); if (k % step) continue; const px = x(i); if (px - last < 66 || px > w - 22) continue; last = px;
+    el('line', {x1:px, x2:px, y1:y, y2:y + 5, stroke:'var(--soft)'}, svg); el('text', {x:px, y:y + 19, 'text-anchor': px < 30 ? 'start' : 'middle'}, svg, step >= 12 ? yy : `${MON[mm - 1]} ${yy}`); }
+}
+function hover(host, svg, box, find, html){  // crosshair and box with the figures under the pointer
+  const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  const line = el('line', {y1:box.t, y2:box.b, stroke:'var(--soft)', visibility:'hidden'}, svg), hit = el('rect', {x:box.l, y:box.t, width:Math.max(1, box.r - box.l), height:box.b - box.t, fill:'transparent'}, svg); hit.style.touchAction = 'pan-y';
+  const off = () => { tip.style.display = 'none'; line.setAttribute('visibility', 'hidden'); };
+  hit.addEventListener('pointermove', ev => { const px = ev.clientX - svg.getBoundingClientRect().left, [i, cx] = find(px); line.setAttribute('x1', cx); line.setAttribute('x2', cx); line.setAttribute('visibility', 'visible');
+    tip.innerHTML = html(i); tip.style.display = 'block'; const w = tip.offsetWidth, W = host.clientWidth; tip.style.left = Math.max(0, cx + 14 + w > W ? cx - w - 14 : cx + 14) + 'px'; });
+  hit.addEventListener('pointerleave', off); hit.addEventListener('pointercancel', off);
+}
+
+function drawChart(){
+  const host = $('chart'), W = host.clientWidth; if (!W) return; host.innerHTML = '';
+  const Hh = W < 560 ? 270 : 350, G = 34, Dh = W < 560 ? 100 : 130, m = {l:W < 560 ? 52 : 66, r:14, t:10}, svg = el('svg', {height:Hh + G + Dh + 28, role:'img', 'aria-label':`Account value and drawdown of all models, ${span(S.from, S.to)}`}, host);
+  const i1 = endOf(S.to), list = IDS.map(id => ({id, A:account(id, S.from)})).filter(q => q.A), i0 = Math.min(...list.map(q => q.A.from)), x = i => m.l + (W - m.l - m.r) * (i - i0) / (i1 - i0), step = Math.max(1, Math.floor((i1 - i0) / (W - m.l - m.r)));
+  let lo = Infinity, hi = 0, deep = 0;
+  list.forEach(q => { const v = q.A.value; q.dd = new Float64Array(i1 - q.A.from + 1); let peak = 0; for (let k = 0; k < q.dd.length; k++){ peak = Math.max(peak, v[k]); q.dd[k] = v[k] / peak - 1; lo = Math.min(lo, v[k]); hi = Math.max(hi, v[k]); deep = Math.min(deep, q.dd[k]); } });
+  const f = S.log ? Math.log : v => v; let T = S.log ? [2500, 5000, 10000, 20000, 40000, 80000, 160000, 320000, 640000].filter(v => v > lo * .7 && v < hi * 1.4) : ticks(Math.min(lo, START), hi); if (!S.log){ const s = T[1] - T[0]; if (T[0] > lo) T.unshift(T[0] - s); if (T[T.length - 1] < hi) T.push(T[T.length - 1] + s); }
+  const y0 = f(Math.min(T[0], lo)), y1 = f(Math.max(T[T.length - 1], hi)), y = v => m.t + (Hh - m.t) * (y1 - f(v)) / (y1 - y0), top = Hh + G, z = v => top + Dh * v / Math.min(deep, -.05);
+  T.forEach(v => { el('line', {x1:m.l, x2:W - m.r, y1:y(v), y2:y(v), stroke:'var(--line)'}, svg); el('text', {x:m.l - 8, y:y(v) + 4, 'text-anchor':'end'}, svg, W < 560 ? '$' + (v / 1000).toLocaleString('en-US') + 'k' : usd(v)); });
+  el('text', {x:m.l, y:top - 11, style:'fill:var(--ink);font-weight:600;font-size:14px'}, svg, 'Drawdown: how far below its highest value so far');
+  ticks(Math.min(deep, -.05), 0, 3).forEach(v => { el('line', {x1:m.l, x2:W - m.r, y1:z(v), y2:z(v), stroke:'var(--line)'}, svg); el('text', {x:m.l - 8, y:z(v) + 4, 'text-anchor':'end'}, svg, pct(v, 0)); });
+  // one point per pixel, but always with the lowest and highest value inside it
+  const path = (q, v, yy) => { let d = ''; const n = i1 - q.A.from; for (let k = 0; k <= n; k += step){ let a = k, b = k; for (let j = k; j < Math.min(k + step, n + 1); j++){ if (v[j] < v[a]) a = j; if (v[j] > v[b]) b = j; } for (const j of a < b ? [a, b] : a > b ? [b, a] : [a]) d += (d ? 'L' : 'M') + x(q.A.from + j).toFixed(1) + ' ' + yy(v[j]).toFixed(1); } return d + 'L' + x(i1).toFixed(1) + ' ' + yy(v[n]).toFixed(1); };
+  const style = id => id === S.a ? ['var(--pick)', 2.6] : id === S.b ? ['var(--ink)', 1.7] : ['var(--other)', 1.1], rank = id => id === S.a ? 2 : id === S.b ? 1 : 0;
+  list.sort((p, q) => rank(p.id) - rank(q.id)).forEach(q => { const [c, w] = style(q.id); el('path', {d:path(q, q.A.value, y), fill:'none', stroke:c, 'stroke-width':w, 'stroke-linejoin':'round'}, svg); if (rank(q.id)) el('path', {d:path(q, q.dd, z), fill:'none', stroke:c, 'stroke-width':w - .5, 'stroke-linejoin':'round'}, svg); });
+  timeAxis(svg, i0, i1, x, top + Dh, W);
+  hover(host, svg, {l:m.l, r:W - m.r, t:m.t, b:top + Dh}, px => { const i = Math.max(i0, Math.min(i1, Math.round(i0 + (px - m.l) / (W - m.l - m.r) * (i1 - i0)))); return [i, x(i)]; },
+    i => `<b>${day(i)}</b>` + list.filter(q => i >= q.A.from).map(q => [q.id, q.A.value[i - q.A.from], q.dd[i - q.A.from]]).sort((a, b) => b[1] - a[1]).map(([id, v, d]) => `<div class="${id === S.a ? 'a' : id === S.b ? 'b' : ''}"><span>${name(id)}</span><span>${usd(v)} (${pct(d, 0)})</span></div>`).join(''));
+}
+
+// ---- trades of the chosen model
+function tradesOf(m){                         // every trade that was open in the chosen period
+  const out = [], i1 = endOf(S.to); let t = null;
+  if (m === 'fast'){
+    const a = H.day.findIndex(d => years[d] >= S.from); let b = H.day.length; while (b && years[H.day[b-1]] > S.to) b--;
+    for (let k = a; k < b; k++){ const s = H.side[k]; if (t && s !== t.side){ out.push({...t, close:k, exit:H.price[k]}); t = null; } if (s && !t) t = {open:k, side:s, entry:H.price[k], night:H.slot[k] === 0, size:1}; }
+    if (t) out.push({...t, close:null, exit:b < H.price.length ? H.price[b] : D.hours.end});
+  } else {
+    const i0 = D.starts[S.from];
+    for (let i = i0; i <= i1; i++){ const h = held(m, i, S.from), s = Math.sign(h); if (t && s !== t.side){ out.push({...t, close:i, exit:price[i]}); t = null; } if (s && !t) t = {open:i, side:s, entry:price[i], size:Math.abs(h)}; }
+    if (t) out.push({...t, close:null, exit:price[i1]});
+  }
+  return out.map(t => ({...t, res:t.side * (t.exit / t.entry - 1)}));
+}
+const clock = k => H.slot[k] ? `${day(H.day[k])}, ${H.slot[k] + 8}:30` : `${day(Math.max(0, H.day[k] - 1))}, close`;
+const SHAPE = {buy:['M0-6L6 5H-6Z', 'var(--long)'], short:['M0 6L6-5H-6Z', 'var(--short)'], exit:['M-4.5 0a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0', 'var(--bg)']};
+function mark(svg, kind, x, y, k = 1){ const [d, c] = SHAPE[kind]; el('path', {d, transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})`, fill:c, stroke:kind === 'exit' ? 'var(--ink)' : 'var(--bg)', 'stroke-width':kind === 'exit' ? 1.8 : 1}, svg); }
+let T = [];
+function drawTrades(){
+  const host = $('trades'), W = host.clientWidth; if (!W) return; host.innerHTML = '';
+  const fast = S.a === 'fast', first = account(S.a, S.from)?.from; if (first == null){ host.innerHTML = '<p class="note">This model has no hourly prices before June 2021. Choose a later first year.</p>'; $('tnote').textContent = ''; return; }
+  const i1 = endOf(S.to), days = i1 - first + 1, n = Math.min(S.zoom, days), pan = $('pan'); S.end = Math.max(first + n - 1, Math.min(i1, S.end)); pan.min = first + n - 1; pan.max = i1; pan.value = S.end; pan.hidden = n === days;
+  const from = S.end - n + 1, m = {l:W < 560 ? 48 : 60, r:12, t:18}, P = W < 560 ? 260 : 340, svg = el('svg', {height:P + 62, role:'img', 'aria-label':`SPY price with the trades of ${INFO[S.a][1]}`}, host);
+  // points: days, or the hours of the fast model
+  let a = from, b = S.end, at = i => price[i], side = i => held(S.a, i, S.from), dayOf = i => i;
+  if (fast){ a = H.day.findIndex(d => d >= Math.max(from, first + 1)); b = H.day.length - 1; while (H.day[b] > S.end) b--; at = k => H.price[k]; side = k => H.side[k]; dayOf = k => H.day[k]; }
+  const cnt = b - a + 1, dx = (W - m.l - m.r) / Math.max(1, cnt), x = i => m.l + dx * (i - a + .5); let lo = Infinity, hi = 0; for (let i = a; i <= b; i++){ lo = Math.min(lo, at(i)); hi = Math.max(hi, at(i)); }
+  const pad = (hi - lo) * .06, y = v => m.t + (P - m.t) * (hi + pad - v) / (hi - lo + 2 * pad);
+  ticks(lo, hi, 5).forEach(v => { el('line', {x1:m.l, x2:W - m.r, y1:y(v), y2:y(v), stroke:'var(--line)'}, svg); el('text', {x:m.l - 8, y:y(v) + 4, 'text-anchor':'end'}, svg, '$' + v); });
+  if (fast && n <= 63) for (let k = a; k <= b; k++) if (H.slot[k] > 1 && H.top[k] === H.top[k]){ const yt = Math.max(m.t, y(H.top[k])), yb = Math.min(P, y(H.bottom[k])); if (yb > yt) el('rect', {x:x(k) - dx / 2, y:yt, width:dx + .4, height:yb - yt, fill:'var(--cash)', opacity:.6}, svg); }
+  const every = Math.max(1, Math.floor(cnt / (W - m.l - m.r) / 1)); let d = ''; for (let i = a; i <= b; i += every) d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(at(i)).toFixed(1); el('path', {d, fill:'none', stroke:'var(--ink)', 'stroke-width':1.4, 'stroke-linejoin':'round', opacity:.75}, svg);
+  el('text', {x:m.l - 8, y:P + 23, 'text-anchor':'end', style:'fill:var(--ink);font-weight:600'}, svg, 'Held');
+  const same = (i, j) => side(i) === side(j); for (let i = a, s = a; i <= b + 1; i++) if (i > b || !same(i, s)){ const h = side(s); el('rect', {x:x(s) - dx / 2, y:P + 12, width:Math.max(.7, dx * (i - s)), height:15, fill:INK[Math.sign(h)], opacity:h && Math.abs(h) < 1 ? .35 + .65 * Math.abs(h) : 1}, svg); s = i; }
+  const shown = T.filter(t => t.open <= b && (t.close ?? Infinity) >= a), marks = shown.filter(t => !t.night), k = marks.length > 150 ? .55 : marks.length > 70 ? .75 : 1;
+  marks.forEach(t => { if (t.close != null && t.close <= b && t.close >= a) mark(svg, 'exit', x(t.close), y(t.exit) + 12 * -t.side * k, k); }); marks.forEach(t => { if (t.open >= a) mark(svg, t.side > 0 ? 'buy' : 'short', x(t.open), y(t.entry) + 12 * t.side * k, k); });
+  let last = -99, tick = Math.max(1, Math.ceil(n / (W / 90)));
+  if (n > 130) { const at0 = i => fast ? x(Math.max(a, H.day.indexOf(i))) : x(i); timeAxis(svg, from, S.end, at0, P + 30, W); }
+  else for (let i = a; i <= b; i++){ if (i > a && dayOf(i) === dayOf(i - 1)) continue; const q = dayOf(i) - from; if (q % tick || x(i) - last < 58 || x(i) > W - 30) continue; last = x(i); el('line', {x1:last, x2:last, y1:P + 30, y2:P + 35, stroke:'var(--soft)'}, svg); el('text', {x:last, y:P + 49, 'text-anchor':q ? 'middle' : 'start'}, svg, day(dayOf(i)).replace(/ \d{4}$/, '')); }
+  hover(host, svg, {l:m.l, r:W - m.r, t:m.t, b:P + 30}, px => { const i = Math.max(a, Math.min(b, Math.floor(a + (px - m.l) / dx))); return [i, x(i)]; }, i => { const h = side(i), t = T.find(t => i >= t.open && (t.close == null || i < t.close)), A = account(S.a, S.from), v = A.value[(fast && H.slot[i] === 0 ? dayOf(i) - 1 : dayOf(i)) - A.from];
+    return `<b>${fast ? clock(i) : day(i)}</b><div><span>SPY</span><span>$${at(i).toFixed(2)}</span></div>` + (fast && H.slot[i] > 1 && H.top[i] === H.top[i] ? `<div><span>Normal range</span><span>$${H.bottom[i].toFixed(2)} to $${H.top[i].toFixed(2)}</span></div>` : '') + `<div><span>Holds</span><span>${SIDE[Math.sign(h)]}${h && Math.abs(h) < 1 ? ' ' + pct(Math.abs(h), 0) + ' of the account' : ''}</span></div>` + (t ? `<div><span>Result of this trade</span><span>${plus(t.res)}</span></div>` : '') + (fast && H.slot[i] ? '' : `<div><span>Account</span><span>${usd(v)}</span></div>`); });
+  const done = shown.filter(t => t.close != null), won = done.filter(t => t.res > 0).length, longs = shown.filter(t => t.side > 0).length;
+  $('tnote').textContent = `${day(Math.max(from, 0))} to ${day(S.end)}: ${shown.length} trade${shown.length === 1 ? '' : 's'}, ${longs} long and ${shown.length - longs} short. ` + (done.length ? `${won} of ${done.length} closed trades made money (price change only).` : 'None is closed yet.') + (fast ? ' Trades opened at the close have no marker.' : '');
+  drawList(shown);
+}
+function drawList(shown){
+  const rows = [...shown].reverse(), few = S.all ? rows.slice(0, 400) : rows.slice(0, 8), when = i => S.a === 'fast' ? clock(i) : day(i);
+  $('list').innerHTML = shown.length ? '<thead><tr><th>Opened</th><th>Side</th><th>Price in</th><th>Closed</th><th>Price out</th><th>Result</th></tr></thead><tbody>' + few.map(t => `<tr><td>${when(t.open)}</td><td data-l="Side"><span class="pos"><i style="background:${INK[t.side]}"></i>${SIDE[t.side]}${t.size < .995 ? ' ' + pct(t.size, 0) : ''}</span></td><td data-l="Price in">$${t.entry.toFixed(2)}</td><td data-l="Closed">${t.close == null ? 'still open' : when(t.close)}</td><td data-l="Price out">$${t.exit.toFixed(2)}</td><td data-l="Result">${plus(t.res)}</td></tr>`).join('') + '</tbody>' : '';
+  $('more').hidden = rows.length <= 8; $('more').textContent = S.all ? 'Show fewer trades' : `Show ${rows.length > 400 ? 'the last 400' : `all ${rows.length}`} trades`;
+}
+
+// ---- text and tables
+function drawRank(){
+  const rows = IDS.map(id => ({id, s:stats(id, S.from, S.to)})), get = {final:s => s.final, dd:s => s.dd, sharpe:s => s.sharpe}[S.sort], ok = rows.filter(r => r.s).sort((p, q) => get(q.s) - get(p.s)), no = rows.filter(r => !r.s);
+  $('rank').innerHTML = `<thead><tr><th>Model</th>${[['final', '$10,000 becomes'], ['dd', 'Worst drawdown'], ['sharpe', 'Sharpe']].map(([k, l]) => `<th><button data-sort="${k}" aria-pressed="${S.sort === k}">${l}</button></th>`).join('')}</tr></thead><tbody>` + ok.map(({id, s}) => `<tr data-id="${id}" class="${id === S.a ? 'is-a' : id === S.b ? 'is-b' : ''}"><td><button aria-pressed="${id === S.a}"><span class="dot"></span>${name(id)}</button></td><td>${usd(s.final)}</td><td>${pct(s.dd)}</td><td>${s.sharpe.toFixed(2)}</td></tr>`).join('') + no.map(({id}) => `<tr class="off"><td><span class="dot"></span>${name(id)}</td><td colspan="3">starts in June 2021</td></tr>`).join('') + '</tbody>';
+  const best = ok.reduce((p, q) => q.s.final > p.s.final ? q : p), safe = ok.reduce((p, q) => q.s.dd > p.s.dd ? q : p), b = INFO[best.id][1], c = INFO[safe.id][1], cap = t => t[0].toUpperCase() + t.slice(1), hold = rows.find(r => r.id === 'hold').s;
+  $('head').textContent = best.id === safe.id ? `${span(S.from, S.to)}: ${b} made the most money and fell the least` : `${span(S.from, S.to)}: ${b} made the most money, ${c} fell the least`;
+  $('lead').textContent = `Trained on the Nasdaq-100 only. ${cap(b)} turned $10,000 into ${usd(best.s.final)}, with a worst drawdown of ${pct(best.s.dd)}.` + (best.id === safe.id ? '' : ` ${cap(c)} made ${usd(safe.s.final)} and never fell more than ${pct(-safe.s.dd)}.`) + (best.id === 'hold' || safe.id === 'hold' ? '' : ` Buy and hold made ${usd(hold.final)} and fell ${pct(-hold.dd)}.`);
+  const line = (m, on) => { const q = stats(m, S.from, S.to, on); return q ? `<td>${usd(q.final)}</td><td>${pct(q.dd)}</td><td>${q.sharpe.toFixed(2)}</td>` : '<td colspan="3">starts in June 2021</td>'; };
+  $('home').innerHTML = '<thead><tr><th>Model</th><th>$10,000 becomes</th><th>Worst drawdown</th><th>Sharpe</th></tr></thead><tbody>' + [...ok, ...no].map(({id, s}) => `<tr class="${id === S.a ? 'is-a' : s ? '' : 'off'}"><td>${name(id)}</td>${line(id, 'ndx')}</tr>`).join('') + '</tbody>';
+  $('trust').innerHTML = '<b>Nothing here was trained on the S&P 500.</b> The agent and the memory model learned from the Nasdaq-100 only, and on every day they use only what they knew up to that day. It is still not a fully separate test: the two markets move together on most days.' + (S.from <= HOUR0 && S.to >= HOUR0 && S.from === HOUR0 ? ` The fast model starts on ${day(D.models.fast.start + 1)}, the others at the start of the year.` : '');
+}
+function drawModel(){
+  const m = S.a, s = stats(m, S.from, S.to), I = INFO[m]; $('mname').textContent = I[0]; $('mhow').firstChild.textContent = I[2]; T = s ? tradesOf(m) : [];
+  if (!s){ $('facts').innerHTML = ''; return; }
+  let c = {'1':0, '0':0, '-1':0}, n = 0; if (m === 'fast'){ H.side.forEach((v, k) => { const y = years[H.day[k]]; if (y >= S.from && y <= S.to){ c[v]++; n++; } }); } else for (let i = D.starts[S.from]; i <= endOf(S.to); i++){ c[Math.sign(held(m, i, S.from))]++; n++; }
+  const yrs = s.n / 252, share = k => Math.round(100 * c[k] / n);
+  $('facts').innerHTML = [[usd(s.final), '$10,000 becomes'], [plus(s.yearly), yrs > 1.05 ? 'growth a year' : 'return in this period'], [pct(s.dd), 'worst drawdown'], [pct(s.worst), 'worst day'], [`${share(1)} / ${share(0)} / ${share(-1)}%`, m === 'fast' ? 'of hours and nights long / cash / short' : 'of days long / cash / short'], [Math.round(s.orders / yrs).toLocaleString('en-US'), 'orders a year'], [usd(s.costs), 'trading costs in total']].map(([v, l]) => `<div><b${v.includes('/') ? ' class="long"' : ''}>${v}</b><span>${l}</span></div>`).join('');
+  if (yrs <= 1.05) $('facts').children[1].firstChild.textContent = plus(s.ret);
+}
+function drawZoom(){
+  const opts = S.a === 'fast' ? [[5, '1 week'], [21, '1 month'], [63, '3 months'], [251, '1 year']] : [[63, '3 months'], [251, '1 year'], [756, '3 years'], [99999, 'Whole period']];
+  if (!opts.some(o => o[0] === S.zoom)) S.zoom = S.a === 'fast' ? 21 : 251;
+  $('zoom').innerHTML = opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === S.zoom}">${l}</button>`).join('');
+  const ic = k => `<svg viewBox="-8 -8 16 16"><path d="${SHAPE[k][0]}" fill="${SHAPE[k][1]}" ${k === 'exit' ? 'stroke="var(--ink)" stroke-width="1.8"' : ''}/></svg>`, i = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
+  $('key').innerHTML = `<span>${ic('buy')}Buy</span><span>${ic('short')}Short</span><span>${ic('exit')}Close</span>${i('var(--long)', 'Long')}${i('var(--short)', 'Short')}${i('var(--cash)', S.a === 'fast' && S.zoom <= 63 ? 'Cash, or normal range on the chart' : 'Cash')}${D.models[S.a].size || WHOLE[S.a]?.some(v => v % 100) ? '<span>Paler means a smaller position</span>' : ''}`;
+}
+const heatCells = {};
+function drawHeat(){
+  const ys = []; for (let y = FIRST; y <= LAST; y++) ys.push(y); const dd = S.heat === 'dd', cap = dd ? .4 : .5;
+  $('heatset').innerHTML = [['ret', 'Return'], ['dd', 'Worst drawdown']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === S.heat}">${l}</button>`).join('');
+  $('heatnote').textContent = `${dd ? 'Worst drawdown inside each year, in %. Darker is worse.' : 'Return in each year, in %. Blue is a gain, orange a loss.'} Every year is a new $10,000 account. The rules were chosen on the Nasdaq-100 in the years left of the line. 2003 starts on ${day(0)}, 2021 on ${day(D.models.fast.start + 1)} for the fast model, and ${LAST} ends on ${day(N - 1)}.`;
+  $('heat').innerHTML = `<thead><tr><th>Model</th>${ys.map(y => `<th class="${y === 2018 ? 'cut' : ''}">${y}</th>`).join('')}</tr></thead><tbody>` + IDS.map(m => `<tr><td>${m === S.a ? `<b>${name(m)}</b>` : name(m)}</td>${ys.map(y => { const s = heatCells[m + y] ??= stats(m, y, y) || 0, v = s && s[dd ? 'dd' : 'ret'], k = Math.round(12 + 58 * Math.min(1, Math.abs(v) / cap)); return `<td class="v ${y === 2018 ? 'cut' : ''}" ${s ? `style="background:color-mix(in srgb,var(${v < 0 ? '--short' : '--long'}) ${Math.abs(v) < .005 ? 0 : k}%,var(--bg))" title="${name(m)}, ${y}: return ${plus(s.ret)}, worst drawdown ${pct(s.dd)}"` : ''}>${s ? (v <= -.005 ? '−' : '') + Math.abs(100 * v).toFixed(0) : ''}</td>`; }).join('')}</tr>`).join('') + '</tbody>';
+}
+function drawFixed(){
+  $('nowhead').textContent = `Signals after the close on ${day(N - 1)}`;
+  $('nownote').textContent = `SPY closed at $${price[N - 1].toFixed(2)}. Sizes are for accounts that started at the end of ${LAST - 1}. To update this page, run download_data.py and then fast_model_spx500.py download.`;
+  $('now').innerHTML = '<thead><tr><th>Model</th><th>Holds now</th><th>Since</th><th>Result so far</th><th>If no new signal comes</th></tr></thead><tbody>' + D.now.map(r => `<tr><td>${name(r.model)}</td><td data-l="Holds now"><span class="pos"><i style="background:${INK[r.side]}"></i>${SIDE[r.side]}${r.side && r.size < .995 ? ', ' + pct(r.size, 0) + ' of the account' : ''}</span></td><td data-l="Since">${r.since ? day(dates.indexOf(r.since)) : '–'}</td><td data-l="Result so far">${r.result == null ? '–' : plus(r.result)}</td><td data-l="If no new signal">${r.next}</td></tr>`).join('') + '</tbody>';
+  const R = D.tests, base = R.rows[0]; $('testhead').textContent = `How sturdy is the fast model's result?`;
+  $('testnote').textContent = `S&P 500, ${span(R.from, R.to)}, from $10,000. Buy and hold: ${usd(R.hold[0])}, worst drawdown ${pct(R.hold[1])}.`;
+  $('tests').innerHTML = '<thead><tr><th style="width:34%">Test</th><th style="width:18%">$10,000 becomes</th><th style="width:18%">Worst drawdown</th><th>What changes</th></tr></thead><tbody>' + R.rows.map(([n, v, d, t]) => `<tr><td><b>${n}</b></td><td data-l="Becomes">${usd(v)}</td><td data-l="Drawdown">${pct(d)}</td><td data-l="Changes">${t}</td></tr>`).join('') + '</tbody>';
+  $('know').innerHTML = '<thead><tr><th style="width:20%">Part</th><th style="width:22%">Comes from</th><th>What that means</th></tr></thead><tbody>' + [['RL agent', 'Nasdaq-100', 'It knows which market states were followed by rises or falls on the Nasdaq-100. It never sees how its S&P 500 trades ended.'], ['Memory model', 'Nasdaq-100', 'It compares an S&P 500 day with Nasdaq-100 days that looked alike.'], ['All settings', 'Nasdaq-100', 'Nothing was adjusted for the S&P 500.'], ['200-day average and normal hourly range', 'S&P 500', 'These are measurements of the price, not something learned.'], ['Prices, dividends and costs', 'S&P 500 (SPY)', 'Trades are made at real SPY prices.']].map(([p, f, t]) => `<tr><td><b>${p}</b></td><td data-l="Comes from">${f}</td><td data-l="It means">${t}</td></tr>`).join('') + '</tbody>';
+  $('about').innerHTML = '<thead><tr><th style="width:20%">Model</th><th>How it works</th><th style="width:15%">Rules chosen on</th><th style="width:32%">Weak point</th></tr></thead><tbody>' + IDS.map(m => `<tr><td><b>${name(m)}</b></td><td data-l="How it works">${INFO[m][2]}</td><td data-l="Chosen on">${INFO[m][3]}</td><td data-l="Weak point">${INFO[m][4]}</td></tr>`).join('') + '</tbody>';
+  const opt = (v, l) => `<option value="${v}">${l}</option>`; $('cmp').innerHTML = $('pick').innerHTML = IDS.map(m => opt(m, name(m))).join('');
+  const ys = Array.from({length:LAST - FIRST + 1}, (_, i) => FIRST + i); $('from').innerHTML = $('to').innerHTML = ys.map(y => opt(y, y)).join('');
+}
+function draw(){
+  $('presets').innerHTML = PRESETS.map(([a, b]) => `<button data-a="${a}" data-b="${b}" aria-pressed="${a === S.from && b === S.to}">${a === FIRST && b === LAST ? 'All years' : span(a, b)}</button>`).join('');
+  $('from').value = S.from; $('to').value = S.to; $('cmp').value = S.b; $('pick').value = S.a; $('log').setAttribute('aria-pressed', S.log);
+  $('charttitle').textContent = `Account value: ${name(S.a)}${S.a === S.b ? '' : ` and ${S.b === 'hold' ? 'buy and hold' : name(S.b)}`}`;
+  drawRank(); drawModel(); drawZoom(); drawChart(); drawTrades(); drawHeat();
+  try { history.replaceState(null, '', `#${S.from}-${S.to}/${S.a}/${S.b}`); } catch {}
+}
+function period(a, b){ if (a > b) [a, b] = [b, a]; S.from = a; S.to = b; S.end = N; S.all = false; draw(); }
+function choose(m){ if ((m === 'fast') !== (S.a === 'fast')) S.zoom = m === 'fast' ? 21 : 251; S.a = m; if (S.b === m) S.b = m === 'hold' ? 'fast' : 'hold'; S.end = N; S.all = false; draw(); }
+
+const on = (id, type, f) => $(id).addEventListener(type, f);
+on('presets', 'click', e => { const b = e.target.closest('button'); if (b) period(+b.dataset.a, +b.dataset.b); });
+on('from', 'change', e => period(+e.target.value, Math.max(S.to, +e.target.value))); on('to', 'change', e => period(Math.min(S.from, +e.target.value), +e.target.value));
+on('cmp', 'change', e => { S.b = e.target.value; draw(); }); on('pick', 'change', e => choose(e.target.value));
+on('log', 'click', () => { S.log = !S.log; $('log').setAttribute('aria-pressed', S.log); drawChart(); });
+on('rank', 'click', e => { const s = e.target.closest('[data-sort]'), r = e.target.closest('tr[data-id]'); if (s){ S.sort = s.dataset.sort; drawRank(); } else if (r) choose(r.dataset.id); });
+on('zoom', 'click', e => { const b = e.target.closest('button'); if (b){ S.zoom = +b.dataset.v; S.all = false; drawZoom(); drawTrades(); } });
+on('pan', 'input', e => { S.end = +e.target.value; drawTrades(); }); on('more', 'click', () => { S.all = !S.all; drawTrades(); });
+on('heatset', 'click', e => { const b = e.target.closest('button'); if (b){ S.heat = b.dataset.v; drawHeat(); } });
+S.end = N; if (S.a === 'fast') S.zoom = 21; drawFixed(); draw();
+let width = innerWidth; const resized = new ResizeObserver(() => { if (innerWidth !== width){ width = innerWidth; drawChart(); drawTrades(); } }); resized.observe(document.body);
+}
+</script>
+</body>
+</html>

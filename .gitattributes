@@ -1,0 +1,10 @@
+* text=auto
+# data and generated pages are stored exactly as they are
+*.csv -text
+*.json -text
+*.pkl binary
+*.pdf binary
+dashboard.html -text linguist-generated
+new_dashboard.html -text linguist-generated
+spx500_dashboard.html -text linguist-generated
+report.html -text linguist-generated

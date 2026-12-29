@@ -1,0 +1,70 @@
+state,price action,experience (days),avg reward long,avg reward short,confidence low long,confidence low short,action
+MACD bullish · RSI neutral · momentum flat · model none,range,493,-0.0066540837276003635,0.007725241274399866,-0.08703850873404953,-0.094557617282468,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum flat · model none,range,476,0.07818538278844858,-0.14037073657793103,-0.020474032632101388,-0.2700815296910791,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum flat · model none,uptrend,451,0.14965280358348648,-0.21591073534970334,0.04978629334298498,-0.3474789405341071,long
+MACD bullish · RSI neutral · momentum flat · model none,downtrend,364,0.1699511076888972,-0.09013433422611915,0.08427024363049371,-0.20053702928325462,long
+MACD bullish · RSI neutral · momentum flat · model none,uptrend,349,0.1452614638386905,-0.0639329435381816,0.058913607557534414,-0.17542473845943807,long
+MACD bearish · RSI neutral · momentum flat · model none,downtrend,288,-0.017894676333389127,-0.09477986927773248,-0.12622359981635703,-0.24056266936427062,cash
+MACD bullish · RSI neutral · momentum up · model none,uptrend,267,0.4059277557267791,-0.22029809810040435,0.32349142229602135,-0.33336819025181974,long
+MACD bearish · RSI neutral · momentum flat · model up,uptrend,206,0.25178954528579617,-0.3012079478554224,0.13691831911694363,-0.46763324201388307,long
+MACD bearish · RSI neutral · momentum flat · model up,range,192,0.1027829665951662,-0.2115248286976227,-0.013013776455215911,-0.3804811936088669,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum down · model none,downtrend,184,0.4191201731566599,-0.4014586390424828,0.3054586290361545,-0.5845236666966578,"long, but short in a big downtrend if volatility is high"
+MACD bullish · RSI overbought · momentum up · model none,uptrend,168,-0.01566150299002461,0.020196269042169396,-0.10959379773638542,-0.11557886223945169,"long in a big uptrend, else cash"
+MACD bullish · RSI neutral · momentum up · model none,range,147,0.3834191202585532,-0.2176144970652249,0.2953585012594846,-0.34561620708528673,long
+MACD bearish · RSI neutral · momentum up · model none,uptrend,114,0.020820964451740306,-0.011887598783257194,-0.10842906598330371,-0.23514088209173023,"long in a big uptrend, else cash"
+MACD bullish · RSI overbought · momentum up · model none,range,114,0.03753176911345121,0.02156475208110746,-0.059653983747193315,-0.12514613037592337,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum down · model none,range,102,0.48022125840518387,-0.43343039566304065,0.36049087724366086,-0.6392641107440359,long
+MACD bullish · RSI overbought · momentum up · model up,uptrend,85,-0.18079682226983873,0.055119526149280784,-0.32025731057571816,-0.1602474627188723,"long in a big uptrend, else cash"
+MACD bullish · RSI neutral · momentum flat · model up,range,83,0.32073966151796096,-0.21197737790784732,0.21041256321592297,-0.4012579560413223,long
+MACD bullish · RSI neutral · momentum up · model up,uptrend,81,0.08196969354479951,-0.11666524139281222,-0.05913327599673683,-0.31107983838683856,"long in a big uptrend, else cash"
+MACD bullish · RSI overbought · momentum up · model up,range,62,-0.17369102888062657,0.06394287381454376,-0.31772573361678635,-0.16440516127924887,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum flat · model up,downtrend,61,0.059522660944396566,-0.18733779480315566,-0.06031755967821695,-0.3854330788337361,cash
+MACD bearish · RSI neutral · momentum up · model up,uptrend,61,0.09853525802519345,-0.03496610445762632,-0.07240852222430638,-0.33070162007525433,"long in a big uptrend, else cash"
+MACD bullish · RSI neutral · momentum flat · model up,uptrend,56,0.2884992251786875,-0.19844518137351974,0.17501389528246752,-0.4000623604368733,long
+MACD bullish · RSI neutral · momentum flat · model up,downtrend,55,0.32301371624679814,-0.2044000021586959,0.20941723289904057,-0.4064910180431464,long
+MACD bullish · RSI neutral · momentum up · model up,range,47,0.27106525833931844,-0.22375231626077965,0.12234369250599264,-0.4368339101032125,long
+MACD bullish · RSI overbought · momentum up · model none,downtrend,41,0.20312582923344435,-0.08008061440468366,0.1036612247342797,-0.24679126478889923,long
+MACD bearish · RSI oversold · momentum down · model none,downtrend,41,0.9078867783448915,-1.2990923570302042,0.7309540100209228,-1.8159684036496841,"long, but short in a big downtrend if volatility is high"
+MACD bullish · RSI neutral · momentum up · model none,downtrend,40,0.43888200495924146,-0.24171674303978966,0.35104214534967937,-0.3886692516238295,long
+MACD bearish · RSI neutral · momentum up · model none,range,32,0.0030376933936769046,0.0468381363564789,-0.14199851385751414,-0.2288831132089901,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum down · model none,uptrend,29,0.3670606926132534,-0.34779103593770144,0.24534802105913014,-0.5838409868960022,long
+MACD bearish · RSI neutral · momentum up · model up,range,19,0.16997099783676817,-0.039949586150273844,-0.01916782226403943,-0.3813619526715113,"long in a big uptrend, else cash"
+MACD bearish · RSI overbought · momentum up · model none,uptrend,19,0.4104750777547293,-0.38592419160004654,0.21297920226546832,-0.8199833581318805,long
+MACD bearish · RSI overbought · momentum up · model up,uptrend,18,-0.024908634865879718,-0.07837817443068147,-0.2316336515271385,-0.4825248879141295,"long in a big uptrend, else cash"
+MACD bullish · RSI neutral · momentum flat · model down,range,16,0.40142390451934834,-0.4586367086036437,0.23149296237917302,-0.76760070763336,long
+MACD bullish · RSI neutral · momentum down · model none,downtrend,16,-0.6336269385514031,0.15439662912219163,-0.8856245100333201,-0.26524496557294297,"short if volatility is high, else cash"
+MACD bullish · RSI neutral · momentum flat · model down,uptrend,15,0.4257262236217327,-0.4786651378547103,0.25520984255011986,-0.7889015975872378,long
+MACD bearish · RSI neutral · momentum down · model up,downtrend,14,0.3124584061589159,0.1311953802424069,0.05523708856476034,-0.5106664205824236,"long, but short in a big downtrend if volatility is high"
+MACD bullish · RSI overbought · momentum flat · model none,uptrend,13,-0.09172906835035136,-0.25375380798571007,-0.25592999789738513,-0.5605013584732567,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum flat · model down,range,13,0.2233171523068616,-0.3468386487287874,0.0025464347991595027,-0.904565144410175,long
+MACD bearish · RSI oversold · momentum down · model none,range,12,1.0343471916762765,-1.4474105201053882,0.842129556761965,-2.024190912894929,long
+MACD bullish · RSI overbought · momentum flat · model none,range,11,-0.018320965939489828,-0.30986538160163635,-0.1837121206224826,-0.6192231506486268,"long in a big uptrend, else cash"
+MACD bearish · RSI oversold · momentum down · model none,uptrend,11,0.8721219528751346,-1.3370938737452824,0.6793203840893132,-1.9161886611869798,long
+MACD bullish · RSI overbought · momentum flat · model none,downtrend,9,-0.06488829348470852,-0.27420347603341844,-0.2314939014687899,-0.5862260040185288,cash
+MACD bullish · RSI neutral · momentum down · model none,range,8,-0.5910728944598028,0.12433001246741522,-0.850775140959914,-0.30999903943998836,"long in a big uptrend, else cash"
+MACD bullish · RSI neutral · momentum flat · model down,downtrend,7,0.403388921664827,-0.46936076908974905,0.2279739077874699,-0.7902601250929564,long
+MACD bearish · RSI overbought · momentum up · model up,range,7,-0.05549072537038009,-0.0634880498626271,-0.27092913118082346,-0.4871540560426325,"long in a big uptrend, else cash"
+MACD bullish · RSI neutral · momentum up · model up,downtrend,7,0.16561028632971883,-0.18000257672826325,0.006221960600972548,-0.42256801655220155,long
+MACD bearish · RSI neutral · momentum down · model up,range,6,0.32585046999560363,0.14476796320634067,0.060579679935532205,-0.5199207632419733,long
+MACD bullish · RSI neutral · momentum up · model down,uptrend,6,0.08072219836292001,0.16646044257266754,-0.1420960276670351,-0.34379233461598446,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum flat · model down,downtrend,5,0.2462549143204081,-0.35738845105298483,0.01849462731582943,-0.9351092241306085,long
+MACD bearish · RSI overbought · momentum up · model none,range,5,0.36196078635238893,-0.35049009643536744,0.15371668042929382,-0.8115439813523667,long
+MACD bullish · RSI neutral · momentum up · model down,range,4,0.1189337388301068,0.1416921809269815,-0.10578157327158386,-0.3732853736883341,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum flat · model down,uptrend,4,0.23432616779953333,-0.3528697955457453,0.005650585541520647,-0.9332106950546692,long
+MACD bearish · RSI neutral · momentum down · model up,uptrend,3,0.334501960692752,0.1509034821323018,0.06603620121911258,-0.5228538713423483,long
+MACD bullish · RSI overbought · momentum up · model down,uptrend,3,0.1756426873082803,-0.04879288338859994,-0.030244536924403875,-0.47478014044023403,"long in a big uptrend, else cash"
+MACD bullish · RSI overbought · momentum flat · model up,uptrend,2,-0.0751805448743217,0.20862162438665205,-0.28071212788556277,-0.29431611180627854,"long in a big uptrend, else cash"
+MACD bearish · RSI oversold · momentum flat · model none,uptrend,2,0.2838652214892283,-0.5228933604654092,0.057158636560329545,-1.1416948893734702,long
+MACD bearish · RSI overbought · momentum flat · model up,uptrend,2,-0.18751722240770968,0.1297476854432315,-0.4124640146025307,-0.3047108206919933,"long in a big uptrend, else cash"
+MACD bearish · RSI oversold · momentum flat · model none,range,2,0.28101965389661426,-0.5181494688920504,0.05431306896771548,-1.1369509978001116,long
+MACD bullish · RSI overbought · momentum up · model down,downtrend,1,0.16333115527142705,-0.04029792195222275,-0.04439457400714908,-0.4703458868328386,cash
+MACD bullish · RSI overbought · momentum up · model up,downtrend,1,-0.19027154902064614,0.06946881514216652,-0.3483335310986607,-0.20630774308927013,cash
+MACD bearish · RSI overbought · momentum flat · model none,uptrend,1,0.13269110908531287,-0.113424566989471,-0.11658143174332755,-0.5405299231893196,"long in a big uptrend, else cash"
+MACD bearish · RSI overbought · momentum flat · model none,range,1,0.12600828015684973,-0.10799828466359243,-0.12326426067179069,-0.5351036408634411,"long in a big uptrend, else cash"
+MACD bearish · RSI neutral · momentum down · model down,downtrend,1,0.07224226963427262,-0.17363195550115712,-0.14734047540088324,-0.7055296728744009,"short if volatility is high, else cash"
+MACD bearish · RSI neutral · momentum up · model up,downtrend,1,0.14511219699589925,-0.013485002517084229,-0.0536067487770181,-0.3798053959697276,cash
+MACD bearish · RSI neutral · momentum up · model none,downtrend,1,0.08886979961870842,0.015399861597499013,-0.06327441310181217,-0.2898230715557207,cash
+MACD bullish · RSI neutral · momentum down · model none,uptrend,1,-0.6049839557591458,0.1221799814420956,-0.8719696936894848,-0.3260527867044555,"long in a big uptrend, else cash"
+MACD bearish · RSI oversold · momentum down · model up,range,1,0.0853690330130217,-0.14127754026058825,-0.13651702822023706,-0.634566685711266,"long in a big uptrend, else cash"
+MACD bullish · RSI oversold · momentum down · model none,range,0,0.0,0.0,-0.22360679774997896,-0.4472135954999579,"long in a big uptrend, else cash"
+MACD bullish · RSI oversold · momentum flat · model none,range,0,0.0,0.0,-0.22360679774997896,-0.4472135954999579,"long in a big uptrend, else cash"
